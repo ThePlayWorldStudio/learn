@@ -2,21 +2,20 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace {  
+namespace {
     bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }
     bool isAlpha(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
     bool isAlnum(char c) { return isAlpha(c) || (c >= '0' && c <= '9'); }
 
     std::string prepare(const std::string& s) {
         std::string res;
-        res.reserve(s.length());  
+        res.reserve(s.length());
         for (char c : s) {
             if (!isSpace(c)) res += c;
         }
         return res;
     }
 
-     
     int getVarIndex(const std::string& name, std::vector<std::string>& vars) {
         auto it = std::find(vars.begin(), vars.end(), name);
         if (it != vars.end()) {
@@ -25,6 +24,9 @@ namespace {
         vars.push_back(name);
         return vars.size() - 1;
     }
+
+     
+    int constCounter = 0;
 
     Node* parseFormula(const std::string& formula, int& pos, std::vector<std::string>& vars) {
         if (pos >= (int)formula.length()) throw std::string("Неожиданный конец формулы");
@@ -51,19 +53,31 @@ namespace {
                 throw std::string("Нет закрывающей скобки ')'");
             }
             pos++;
-            
+
             return new Node(opType, left, right);
         }
 
-        if (formula[pos] == '0') { pos++; return new Node(NodeType::CONST_0); }
-        if (formula[pos] == '1') { pos++; return new Node(NodeType::CONST_1); }
+         
+         
+        if (formula[pos] == '0') {
+            pos++;
+            std::string constVarName = "0#" + std::to_string(constCounter++);
+            int idx = getVarIndex(constVarName, vars);
+            return new Node(NodeType::VAR, constVarName, idx);
+        }
+        if (formula[pos] == '1') {
+            pos++;
+            std::string constVarName = "1#" + std::to_string(constCounter++);
+            int idx = getVarIndex(constVarName, vars);
+            return new Node(NodeType::VAR, constVarName, idx);
+        }
 
         if (isAlpha(formula[pos])) {
             std::string varName = "";
             while (pos < (int)formula.length() && isAlnum(formula[pos])) {
                 varName += formula[pos++];
             }
-            int idx = getVarIndex(varName, vars);  
+            int idx = getVarIndex(varName, vars);
             return new Node(NodeType::VAR, varName, idx);
         }
 
@@ -74,20 +88,21 @@ namespace {
 Node* buildTree(const std::string& input, std::vector<std::string>& vars) {
     std::string formula = prepare(input);
     int pos = 0;
+     
+     
     if (formula.empty()) throw std::string("Пустая формула!");
-    
+
     Node* root = parseFormula(formula, pos, vars);
-    
+
     if (pos < (int)formula.length()) {
         throw std::string("Ошибка синтаксиса: пропущены скобки или есть лишние символы");
     }
     return root;
 }
 
- 
 bool evaluate(const Node* root, const std::vector<bool>& env) {
     if (!root) return false;
-    
+
     switch(root->type) {
         case NodeType::CONST_1: return true;
         case NodeType::CONST_0: return false;

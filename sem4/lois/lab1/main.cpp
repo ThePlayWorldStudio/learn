@@ -14,7 +14,7 @@ int main() {
     string input;
     getline(cin, input);
 
-    vector<string> vars; // Вектор заполнится переменными автоматически во время парсинга
+    vector<string> vars;  
     Node* root = nullptr;
     try {
         root = buildTree(input, vars);
@@ -24,7 +24,7 @@ int main() {
     }
 
     int varCount = vars.size();
-    long long rows = 1ULL << varCount; // Используем unsigned long long для предотвращения переполнения при большом числе переменных
+    long long rows = 1ULL << varCount;  
 
     cout << "\n1. СКНФ\n2. Тест\n> ";
     int mode; cin >> mode;

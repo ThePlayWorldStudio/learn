@@ -4,7 +4,7 @@
 
 namespace {
     bool isSpace(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }
-    bool isAlpha(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
+    bool isAlpha(char c) { return (c >= 'A' && c <= 'Z'); }
     bool isAlnum(char c) { return isAlpha(c) || (c >= '0' && c <= '9'); }
 
     std::string prepare(const std::string& s) {

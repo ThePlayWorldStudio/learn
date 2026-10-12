@@ -1,0 +1,41 @@
+@startuml
+autonumber
+actor "Пользователь" as User
+participant "Интерфейс (UI)" as UI
+participant "Сервер системы" as Server
+database "База данных" as DB
+participant "Внешний Банковский API" as BankAPI
+
+User -> UI: Запросить список счетов
+UI -> Server: GET /api/v1/accounts
+Server -> DB: Запрос счетов и баланса
+DB --> Server: Данные счетов
+Server --> UI: Список счетов и балансы
+UI --> User: Отображение счетов
+
+User -> UI: Выбрать счет и способ фиксации
+
+alt Ручной ввод транзакции
+    User -> UI: Ввести параметры (сумма, валюта, категория, комментарий)
+    UI -> Server: POST /api/v1/transactions (ручной ввод)
+else Загрузка через банковский API
+    UI -> Server: POST /api/v1/transactions/import
+    Server -> BankAPI: GET /bank-statement (по API-ключу)
+    BankAPI --> Server: Реестр транзакций
+end
+
+Server -> Server: Проверить данные и сопоставить категории
+
+alt Ошибка в данных
+    Server --> UI: Ошибка валидации / сопоставления
+    UI --> User: Показать ошибку и запрос на корректировку
+else Данные верны
+    Server -> DB: Сохранить запись в Финансовый журнал
+    Server -> DB: Обновить баланс счёта
+    DB --> Server: Успешное сохранение
+    Server -> DB: Обновить данные Дашборда и Отчета
+    Server --> UI: Результат операции и обновленный баланс
+    UI --> User: Отобразить обновленный баланс и дашборд
+end
+
+@enduml

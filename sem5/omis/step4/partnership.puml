@@ -1,0 +1,51 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class User {
+  +int id
+  +String name
+}
+
+class Transaction {
+  +int id
+  +double amount
+  +String operationType
+}
+
+' --- Новые и изменяемые классы направления 2 ---
+class PartnerService {
+  +int id
+  +String serviceName
+  +String apiEndpoint
+}
+
+class InvestmentPortfolio {
+  +int id
+  +String riskLevel
+  +double expectedYield
+  +double currentValuation
+}
+
+class InsuranceProduct {
+  +int id
+  +String policyNumber
+  +String insuranceType
+  +double coverageAmount
+}
+
+class TaxDeductionCalculator {
+  +int id
+  +String deductionType
+  +double totalExpenses
+  +double calculatedDeduction
+  +calculateDeduction()
+}
+
+PartnerService <|-- InvestmentPortfolio
+PartnerService <|-- InsuranceProduct
+
+User "1" --> "N" InvestmentPortfolio : управляет
+User "1" --> "N" InsuranceProduct : владеет полисом
+User "1" --> "N" TaxDeductionCalculator : инициирует расчет
+TaxDeductionCalculator "1" --> "N" Transaction : анализирует расходы
+@enduml

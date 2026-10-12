@@ -1,0 +1,62 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Transaction {
+  +int id
+  +String name
+  +double amount
+}
+
+class Category {
+  +int id
+  +String name
+}
+
+class DataSourceBank {
+  +int id
+  +String bankName
+}
+
+class AnalyticalReport {
+  +int id
+  +String period
+}
+
+class Dashboard {
+  +int id
+}
+
+class FinancialJournal {
+  +int id
+}
+
+' --- Новые и изменяемые классы направления 3 ---
+class MLModelRegistry {
+  +int id
+  +String modelType
+  +String version
+  +Date retrainDate
+  +double accuracyMetric
+}
+
+class MLCategorizer {
+  +int confidenceScore
+  +predictCategory(transaction: Transaction): Category
+}
+
+class ExpensePredictor {
+  +forecastExpenses(period: String): double
+  +generateForecastReport()
+}
+
+DataSourceBank "1" --> "N" Transaction : передает выписку
+MLCategorizer "1" --> "1" MLModelRegistry : использует модель
+DataSourceBank ..> MLCategorizer : отправляет сырые данные
+MLCategorizer "1" --> "1" Category : автокатегоризирует транзакцию
+Transaction "N" --> "1" Category : классифицируется
+
+ExpensePredictor "1" --> "1" MLModelRegistry : использует прогнозную модель
+FinancialJournal --> ExpensePredictor : отдает исторические данные
+ExpensePredictor "1" --> "1" Dashboard : транслирует прогноз
+ExpensePredictor "1" --> "1" AnalyticalReport : дополняет отчёты
+@enduml

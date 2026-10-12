@@ -1,0 +1,47 @@
+@startchen
+left to right direction
+
+entity "Финансовый журнал" as FINANCIAL_JOURNAL {
+}
+
+entity "Транзакция" as TRANSACTION {
+}
+
+entity "Аналитический отчёт" as REPORT {
+  "ID отчёта" as ID <<key>>
+  "Период" as Period
+  "Сумма доходов" as TotalIncome
+  "Сумма расходов" as TotalExpense
+}
+
+entity "Дашборд мониторинга" as DASHBOARD {
+  "ID дашборда" as ID <<key>>
+  "Частота обновления" as RefreshRate
+}
+
+entity "Оценка финансового здоровья" as HEALTH_SCORE {
+  "ID оценки" as ID <<key>>
+  "Рейтинг стабильности" as Rating
+  "Рекомендации" as Advice
+}
+
+relationship "Формирует" as GENERATES {
+  "Дата формирования" as GenDate
+}
+
+relationship "Отображается на" as DISPLAYS_ON {
+}
+
+relationship "Рассчитывает" as CALCULATES {
+  "Дата расчета" as CalcDate
+}
+
+FINANCIAL_JOURNAL =1= GENERATES
+GENERATES -N- REPORT
+
+TRANSACTION =N= DISPLAYS_ON
+DISPLAYS_ON -1- DASHBOARD
+
+REPORT =1= CALCULATES
+CALCULATES -1- HEALTH_SCORE
+@endchen

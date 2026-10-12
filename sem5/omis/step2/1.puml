@@ -1,0 +1,34 @@
+@startchen
+left to right direction
+
+entity "Пользователь" as USER {
+  "ID пользователя" as ID <<key>>
+  "Имя" as Name
+  "Email" as Email
+  "Пароль" as Password
+  "Номер телефона" as Phone
+}
+
+entity "Профиль" as PROFILE {
+  "ID профиля" as ID <<key>>
+  "Статус 2FA" as TwoFactor
+  "API-ключи банков" as ApiKeys
+}
+
+entity "Роль" as ROLE {
+  "ID роли" as ID <<key>>
+  "Название роли" as RoleName
+}
+
+relationship "Имеет" as HAS_PROFILE {
+}
+
+relationship "Обладает" as HAS_ROLE {
+}
+
+USER =1= HAS_PROFILE
+HAS_PROFILE -1- PROFILE
+
+USER =N= HAS_ROLE
+HAS_ROLE -1- ROLE
+@endchen

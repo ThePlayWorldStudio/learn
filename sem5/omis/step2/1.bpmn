@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+             id="Definitions_Financial_System"
+             targetNamespace="http://bpmn.io/schema/bpmn">
+
+  <collaboration id="Collaboration_1">
+    <participant id="Participant_User" name="Пользователь" processRef="Process_User" />
+    <participant id="Participant_System" name="Система учета финансов" processRef="Process_System" />
+    <participant id="Participant_Bank" name="Внешний Банковский API" processRef="Process_Bank" />
+
+    <messageFlow id="MF_1" name="Запрос счетов" sourceRef="Task_User_1" targetRef="Task_Sys_1" />
+    <messageFlow id="MF_2" name="Выбор счета" sourceRef="Task_User_2" targetRef="Gateway_Mode" />
+    <messageFlow id="MF_3" name="Параметры операции" sourceRef="Task_User_3" targetRef="Task_Sys_3" />
+    <messageFlow id="MF_4" name="API Запрос" sourceRef="Task_Sys_2" targetRef="Task_Bank_1" />
+    <messageFlow id="MF_5" name="Реестр транзакций" sourceRef="Task_Bank_1" targetRef="Task_Sys_3" />
+    <messageFlow id="MF_6" name="Подтверждение" sourceRef="Task_Sys_4" targetRef="Task_User_4" />
+  </collaboration>
+
+  <process id="Process_User" isExecutable="false">
+    <startEvent id="StartEvent_User" name="Начало" />
+    <task id="Task_User_1" name="Запросить список счетов" />
+    <task id="Task_User_2" name="Выбрать счет и способ фиксации" />
+    <task id="Task_User_3" name="Ввести параметры транзакции" />
+    <task id="Task_User_4" name="Просмотреть результат и баланс" />
+    <endEvent id="EndEvent_User" name="Конец" />
+
+    <sequenceFlow id="Flow_U1" sourceRef="StartEvent_User" targetRef="Task_User_1" />
+    <sequenceFlow id="Flow_U2" sourceRef="Task_User_1" targetRef="Task_User_2" />
+    <sequenceFlow id="Flow_U3" sourceRef="Task_User_2" targetRef="Task_User_3" />
+    <sequenceFlow id="Flow_U4" sourceRef="Task_User_3" targetRef="Task_User_4" />
+    <sequenceFlow id="Flow_U5" sourceRef="Task_User_4" targetRef="EndEvent_User" />
+  </process>
+
+  <process id="Process_System" isExecutable="false">
+    <task id="Task_Sys_1" name="Запросить счета в БД и отобразить" />
+    <exclusiveGateway id="Gateway_Mode" name="Способ ввода?" />
+    <task id="Task_Sys_2" name="Запросить выписку у банковского API" />
+    <task id="Task_Sys_3" name="Проверить данные и сопоставить категории" />
+    <exclusiveGateway id="Gateway_Valid" name="Данные верны?" />
+    <task id="Task_Sys_4" name="Сохранить запись и обновить баланс" />
+
+    <sequenceFlow id="Flow_S1" sourceRef="Task_Sys_1" targetRef="Gateway_Mode" />
+    <sequenceFlow id="Flow_S2" name="Банковский API" sourceRef="Gateway_Mode" targetRef="Task_Sys_2" />
+    <sequenceFlow id="Flow_S3" name="Ручной ввод" sourceRef="Gateway_Mode" targetRef="Task_Sys_3" />
+    <sequenceFlow id="Flow_S4" sourceRef="Task_Sys_2" targetRef="Task_Sys_3" />
+    <sequenceFlow id="Flow_S5" sourceRef="Task_Sys_3" targetRef="Gateway_Valid" />
+    <sequenceFlow id="Flow_S6" name="Да" sourceRef="Gateway_Valid" targetRef="Task_Sys_4" />
+    <sequenceFlow id="Flow_S7" name="Ошибка" sourceRef="Gateway_Valid" targetRef="Task_Sys_1" />
+  </process>
+
+  <process id="Process_Bank" isExecutable="false">
+    <task id="Task_Bank_1" name="Обработать запрос и вернуть транзакции" />
+  </process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Financial">
+    <bpmndi:BPMNPlane id="BPMNPlane_Financial" bpmnElement="Collaboration_1">
+      
+      <!-- Pool: User -->
+      <bpmndi:BPMNShape id="Participant_User_di" bpmnElement="Participant_User" isHorizontal="true">
+        <omgdc:Bounds x="160" y="80" width="1180" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_User_di" bpmnElement="StartEvent_User">
+        <omgdc:Bounds x="212" y="152" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_User_1_di" bpmnElement="Task_User_1">
+        <omgdc:Bounds x="280" y="130" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_User_2_di" bpmnElement="Task_User_2">
+        <omgdc:Bounds x="440" y="130" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_User_3_di" bpmnElement="Task_User_3">
+        <omgdc:Bounds x="600" y="130" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_User_4_di" bpmnElement="Task_User_4">
+        <omgdc:Bounds x="1090" y="130" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_User_di" bpmnElement="EndEvent_User">
+        <omgdc:Bounds x="1252" y="152" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <!-- Pool: System -->
+      <bpmndi:BPMNShape id="Participant_System_di" bpmnElement="Participant_System" isHorizontal="true">
+        <omgdc:Bounds x="160" y="290" width="1180" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Sys_1_di" bpmnElement="Task_Sys_1">
+        <omgdc:Bounds x="280" y="360" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Mode_di" bpmnElement="Gateway_Mode" isMarkerVisible="true">
+        <omgdc:Bounds x="470" y="375" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Sys_2_di" bpmnElement="Task_Sys_2">
+        <omgdc:Bounds x="570" y="410" width="110" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Sys_3_di" bpmnElement="Task_Sys_3">
+        <omgdc:Bounds x="740" y="360" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Valid_di" bpmnElement="Gateway_Valid" isMarkerVisible="true">
+        <omgdc:Bounds x="925" y="375" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Sys_4_di" bpmnElement="Task_Sys_4">
+        <omgdc:Bounds x="1020" y="360" width="110" height="80" />
+      </bpmndi:BPMNShape>
+
+      <!-- Pool: Bank -->
+      <bpmndi:BPMNShape id="Participant_Bank_di" bpmnElement="Participant_Bank" isHorizontal="true">
+        <omgdc:Bounds x="160" y="540" width="1180" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Bank_1_di" bpmnElement="Task_Bank_1">
+        <omgdc:Bounds x="570" y="570" width="120" height="80" />
+      </bpmndi:BPMNShape>
+
+      <!-- Sequence Edges: User -->
+      <bpmndi:BPMNEdge id="Flow_U1_di" bpmnElement="Flow_U1">
+        <omgdi:waypoint x="248" y="170" />
+        <omgdi:waypoint x="280" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_U2_di" bpmnElement="Flow_U2">
+        <omgdi:waypoint x="390" y="170" />
+        <omgdi:waypoint x="440" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_U3_di" bpmnElement="Flow_U3">
+        <omgdi:waypoint x="550" y="170" />
+        <omgdi:waypoint x="600" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_U4_di" bpmnElement="Flow_U4">
+        <omgdi:waypoint x="710" y="170" />
+        <omgdi:waypoint x="1090" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_U5_di" bpmnElement="Flow_U5">
+        <omgdi:waypoint x="1200" y="170" />
+        <omgdi:waypoint x="1252" y="170" />
+      </bpmndi:BPMNEdge>
+
+      <!-- Sequence Edges: System -->
+      <bpmndi:BPMNEdge id="Flow_S1_di" bpmnElement="Flow_S1">
+        <omgdi:waypoint x="390" y="400" />
+        <omgdi:waypoint x="470" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S2_di" bpmnElement="Flow_S2">
+        <omgdi:waypoint x="495" y="425" />
+        <omgdi:waypoint x="495" y="445" />
+        <omgdi:waypoint x="570" y="445" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S3_di" bpmnElement="Flow_S3">
+        <omgdi:waypoint x="495" y="375" />
+        <omgdi:waypoint x="495" y="330" />
+        <omgdi:waypoint x="740" y="330" />
+        <omgdi:waypoint x="740" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S4_di" bpmnElement="Flow_S4">
+        <omgdi:waypoint x="680" y="445" />
+        <omgdi:waypoint x="710" y="445" />
+        <omgdi:waypoint x="710" y="400" />
+        <omgdi:waypoint x="740" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S5_di" bpmnElement="Flow_S5">
+        <omgdi:waypoint x="860" y="400" />
+        <omgdi:waypoint x="925" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S6_di" bpmnElement="Flow_S6">
+        <omgdi:waypoint x="975" y="400" />
+        <omgdi:waypoint x="1020" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_S7_di" bpmnElement="Flow_S7">
+        <omgdi:waypoint x="950" y="375" />
+        <omgdi:waypoint x="950" y="320" />
+        <omgdi:waypoint x="335" y="320" />
+        <omgdi:waypoint x="335" y="360" />
+      </bpmndi:BPMNEdge>
+
+      <!-- Message Flows -->
+      <bpmndi:BPMNEdge id="MF_1_di" bpmnElement="MF_1">
+        <omgdi:waypoint x="335" y="210" />
+        <omgdi:waypoint x="335" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_2_di" bpmnElement="MF_2">
+        <omgdi:waypoint x="495" y="210" />
+        <omgdi:waypoint x="495" y="375" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_3_di" bpmnElement="MF_3">
+        <omgdi:waypoint x="655" y="210" />
+        <omgdi:waypoint x="655" y="300" />
+        <omgdi:waypoint x="800" y="300" />
+        <omgdi:waypoint x="800" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_4_di" bpmnElement="MF_4">
+        <omgdi:waypoint x="625" y="480" />
+        <omgdi:waypoint x="625" y="570" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_5_di" bpmnElement="MF_5">
+        <omgdi:waypoint x="690" y="610" />
+        <omgdi:waypoint x="830" y="610" />
+        <omgdi:waypoint x="830" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF_6_di" bpmnElement="MF_6">
+        <omgdi:waypoint x="1075" y="360" />
+        <omgdi:waypoint x="1075" y="280" />
+        <omgdi:waypoint x="1145" y="280" />
+        <omgdi:waypoint x="1145" y="210" />
+      </bpmndi:BPMNEdge>
+
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

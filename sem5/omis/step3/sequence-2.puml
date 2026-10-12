@@ -1,0 +1,66 @@
+@startuml
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 160
+autonumber
+
+actor "Пользователь" as User
+boundary "Интерфейс (UI)" as UI
+control "Сервер системы" as Server
+entity "База данных" as DB
+boundary "Банковский API" as BankAPI
+entity "счёт : Счёт" as Account
+entity "дашборд : Дашборд" as Dashboard
+
+User -> UI: Запросить список счетов
+UI -> Server: GET /api/v1/accounts
+Server -> DB: Запрос счетов и баланса
+DB --> Server: Данные счетов
+Server --> UI: Список счетов и балансы
+UI --> User: Отображение счетов
+
+User -> UI: Выбрать счет и способ фиксации
+
+alt Ручной ввод транзакции
+    User -> UI: Ввести параметры (сумма, валюта, категория, комментарий)
+    UI -> Server: POST /api/v1/transactions (ручной ввод)
+else Загрузка через банковский API
+    UI -> Server: POST /api/v1/transactions/import
+    Server -> BankAPI: GET /bank-statement (по API-ключу)
+    activate BankAPI
+    BankAPI --> Server: Реестр транзакций
+    deactivate BankAPI
+    destroy BankAPI
+end
+
+Server -> Server: Проверить данные и сопоставить категории
+
+alt Ошибка в данных
+    Server --> UI: Ошибка валидации / сопоставления
+    UI --> User: Показать ошибку и запрос на корректировку
+else Данные верны
+    create entity "запись : ФинЖурнал" as Entry
+    Server -> Entry: Создать запись (данные транзакции)
+    activate Entry
+    Entry --> Server: Запись создана
+    deactivate Entry
+
+    Server -> DB: Сохранить запись в Финансовый журнал
+    activate DB
+    DB --> Server: Запись сохранена
+    deactivate DB
+
+    Server -> Account: Обновить баланс (сумма, тип операции)
+    activate Account
+    Account --> Server: Баланс обновлён
+    deactivate Account
+
+    Server -> Dashboard: Обновить данные дашборда и отчёта
+    activate Dashboard
+    Dashboard --> Server: Дашборд обновлён
+    deactivate Dashboard
+
+    Server --> UI: Результат операции и обновленный баланс
+    UI --> User: Отобразить обновленный баланс и дашборд
+end
+
+@enduml

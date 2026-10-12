@@ -1,0 +1,37 @@
+@startchen
+left to right direction
+
+entity "Пользователь" as USER {
+}
+
+entity "Счёт (Кошелёк)" as ACCOUNT {
+  "ID счёта" as ID <<key>>
+  "Название" as Title
+  "Баланс" as Balance
+  "Валюта" as Currency
+}
+
+entity "Группа категорий" as CATEGORY_GROUP {
+  "ID группы" as ID <<key>>
+  "Название группы" as GroupName
+}
+
+entity "Категория" as CATEGORY {
+  "ID категории" as ID <<key>>
+  "Название категории" as CategoryName
+  "Иконка" as Icon
+}
+
+relationship "Владеет" as OWNS {
+  "Дата создания" as CreationDate
+}
+
+relationship "Содержит" as CONTAINS_CAT {
+}
+
+USER =1= OWNS
+OWNS -N- ACCOUNT
+
+CATEGORY_GROUP =1= CONTAINS_CAT
+CONTAINS_CAT -N- CATEGORY
+@endchen

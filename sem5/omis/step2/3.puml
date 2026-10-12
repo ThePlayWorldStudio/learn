@@ -1,0 +1,64 @@
+@startchen
+left to right direction
+
+entity "Счёт (Кошелёк)" as ACCOUNT {
+}
+
+entity "Категория" as CATEGORY {
+}
+
+entity "Транзакция" as TRANSACTION {
+  "ID транзакции" as ID <<key>>
+  "Название" as Title
+  "Сумма" as Amount
+  "Валюта" as Currency
+  "Тип операции" as Type
+  "Комментарий" as Comment
+}
+
+entity "Статус транзакции" as TRANSACTION_STATUS {
+  "ID статуса" as ID <<key>>
+  "Наименование статуса" as StatusName
+}
+
+entity "Тег" as TAG {
+  "ID тега" as ID <<key>>
+  "Название тега" as TagName
+}
+
+entity "Финансовый журнал" as FINANCIAL_JOURNAL {
+  "ID журнала" as ID <<key>>
+  "Дата записи" as LogDate
+}
+
+relationship "Принадлежит счёту" as ACC_TRANS {
+}
+
+relationship "Классифицируется" as CAT_TRANS {
+}
+
+relationship "Имеет статус" as HAS_STATUS {
+  "Время изменения" as StatusTime
+}
+
+relationship "Фиксируется в" as LOGGED_IN {
+}
+
+relationship "Маркируется" as TAGGED_WITH {
+}
+
+ACCOUNT =1= ACC_TRANS
+ACC_TRANS -N- TRANSACTION
+
+CATEGORY =1= CAT_TRANS
+CAT_TRANS -N- TRANSACTION
+
+TRANSACTION =N= HAS_STATUS
+HAS_STATUS -1- TRANSACTION_STATUS
+
+TRANSACTION =N= LOGGED_IN
+LOGGED_IN -1- FINANCIAL_JOURNAL
+
+TRANSACTION =N= TAGGED_WITH
+TAGGED_WITH -N- TAG
+@endchen

@@ -1,0 +1,101 @@
+@enduml
+class User {
+  +int id
+  +String name
+  +String email
+  +String password
+  +String phone
+  +login()
+  +register()
+}
+class Profile {
+  +int id
+  +boolean status2FA
+  +List<String> apiKeys
+}
+class Role {
+  +int id
+  +String roleName
+}
+class Account {
+  +int id
+  +String name
+  +double balance
+  +String currency
+  +Date creationDate
+}
+class CategoryGroup {
+  +int id
+  +String name
+}
+class Category {
+  +int id
+  +String name
+  +String icon
+}
+class Transaction {
+  +int id
+  +String name
+  +double amount
+  +String currency
+  +String operationType
+  +String comment
+  +DateTime changeTime
+}
+class TransactionStatus {
+  +int id
+  +String statusName
+}
+class FinancialJournal {
+  +int id
+  +Date recordDate
+}
+class Tag {
+  +int id
+  +String name
+}
+class Dashboard {
+  +int id
+  +int updateFrequency
+}
+class AnalyticalReport {
+  +int id
+  +String period
+  +double totalIncome
+  +double totalExpense
+}
+class FinancialHealthScore {
+  +int id
+  +double stabilityRating
+  +List<String> recommendations
+}
+class FinancialAdministrator {
+  +int id
+  +String name
+  +String accessLevel
+}
+class CurrencyReference {
+  +String currencyCode
+  +double conversionRate
+}
+class DataSourceBank {
+  +int id
+  +String bankName
+  +String apiEndpoint
+}
+
+User "1" *-- "1" Profile : имеет
+User "N" -- "1" Role : обладает
+User "1" --> "N" Account : владеет
+CategoryGroup "1" o-- "N" Category : содержит
+Account "1" --> "N" Transaction : принадлежит счету
+Category "1" --> "N" Transaction : классифицируется
+Transaction "N" --> "1" TransactionStatus : имеет статус
+Transaction "N" --> "1" FinancialJournal : фиксируется в
+Transaction "N" -- "N" Tag : маркируется
+Transaction "N" --> "1" Dashboard : отображается на
+FinancialJournal "1" --> "N" AnalyticalReport : формирует
+AnalyticalReport "1" --> "1" FinancialHealthScore : рассчитывает
+FinancialAdministrator "1" --> "N" CurrencyReference : управляет
+FinancialAdministrator "1" --> "N" DataSourceBank : настраивает
+@enduml

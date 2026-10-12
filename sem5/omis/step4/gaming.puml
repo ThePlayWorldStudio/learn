@@ -1,0 +1,56 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class User {
+  +int id
+  +String name
+}
+
+class Account {
+  +int id
+  +double balance
+}
+
+class Category {
+  +int id
+  +String name
+}
+
+' --- Новые и изменяемые классы направления 1 ---
+class FinancialGoal {
+  +int id
+  +String name
+  +double targetAmount
+  +double currentAmount
+  +Date deadline
+  +String status
+}
+
+class VirtualPointsAccount {
+  +int id
+  +int pointsBalance
+  +addPoints(amount: int)
+  +spendPoints(amount: int)
+}
+
+class BudgetLimit {
+  +int id
+  +double limitAmount
+  +String period
+  +boolean isExceeded
+}
+
+class Subscription {
+  +int id
+  +String tier
+  +double discountPercent
+  +Date expirationDate
+}
+
+User "1" --> "N" FinancialGoal : ставит
+FinancialGoal "N" --> "1" Account : привязан к счёту накопления
+User "1" *-- "1" VirtualPointsAccount : имеет счет баллов
+User "1" *-- "1" Subscription : оформляет премиум
+User "1" --> "N" BudgetLimit : устанавливает лимит
+Category "1" --> "N" BudgetLimit : ограничивает категорию
+@enduml

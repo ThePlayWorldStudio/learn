@@ -1,0 +1,45 @@
+@startchen
+left to right direction
+
+entity "Финансовый администратор" as ADMIN {
+  "ID администратора" as ID <<key>>
+  "Имя" as Name
+  "Уровень доступа" as AccessLevel
+}
+
+entity "Справочник валют" as CURRENCY_REF {
+  "ID валюты" as ID <<key>>
+  "Код валюты" as CurrencyCode
+  "Курс конвертации" as ExchangeRate
+}
+
+entity "Источник данных (Банк)" as DATA_SOURCE {
+  "ID источника" as ID <<key>>
+  "Название банка" as BankName
+  "API-эндпоинт" as ApiEndpoint
+}
+
+entity "Базовая категория" as BASE_CATEGORY {
+  "ID категории" as ID <<key>>
+  "Название" as Name
+}
+
+relationship "Управляет валютами" as MANAGES_CURRENCY {
+  "Дата обновления" as UpdateDate
+}
+
+relationship "Настраивает источники" as MANAGES_SOURCES {
+}
+
+relationship "Администрирует категории" as MANAGES_CATEGORIES {
+}
+
+ADMIN =1= MANAGES_CURRENCY
+MANAGES_CURRENCY -N- CURRENCY_REF
+
+ADMIN =1= MANAGES_SOURCES
+MANAGES_SOURCES -N- DATA_SOURCE
+
+ADMIN =1= MANAGES_CATEGORIES
+MANAGES_CATEGORIES -N- BASE_CATEGORY
+@endchen

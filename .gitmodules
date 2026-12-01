@@ -4,3 +4,12 @@
 [submodule "sem3/ppois/ppois"]
 	path = sem3/ppois/ppois
 	url = https://github.com/tapo-o/ppois.git
+[submodule "sem5/lois/lois"]
+	path = sem5/lois/lois
+	url = https://github.com/MatsukSket/LOIS.git
+[submodule "sem5/lois/main"]
+	path = sem5/lois/main
+	url = https://github.com/MatsukSket/LOIS.git
+[submodule "sem5/omis/lab2/auction"]
+	path = sem5/omis/lab2/auction
+	url = https://github.com/tapo-o/auction.git
